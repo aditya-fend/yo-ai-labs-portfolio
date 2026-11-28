@@ -40,12 +40,14 @@ Belum:
 Verifikasi: `pnpm test` exit 0 (6/6), `pnpm lint` exit 0, `pnpm build` exit 0 (TS bersih). Commit `bf2ec48`.
 Perbaikan ikutan: lint error di `WaveformLab`, `HeroField`, `SvgMorph` diperbaiki.
 
-## 3. Debugging (3/10)
+## 3. Debugging (3/10) — SELESAI 2026-11-29
 
-- [ ] Satu case study publik: bug nyata, repro, hipotesis, fix, bukti sebelum/sesudah
-- [ ] Sumber: bug di IntentShield atau WorkSpace Pro, bukan bug fiktif
-- [ ] Sertakan file, gejala, dan commit yang memperbaiki
-- [ ] Taruh di situs sebagai section, link ke commit
+- [x] Case study publik: symptom, root cause, hypothesis, fix, verification — `src/data/debug-case.ts`
+- [x] Sumber nyata: WorkSpace Pro, commit `f66dc0d4` → `db5447d8` → `44e73b06` → `afc2e29e`
+- [x] File + gejala: `prisma/schema.prisma`, `src/lib/prisma.ts`, `src/types/next-auth.d.ts`, `.gitignore`
+- [x] Section `#debug` di situs + nav link, 4 commit link ke GitHub
+
+Verifikasi: `pnpm build` exit 0, `pnpm lint` exit 0, `pnpm test` 6/6. Commit `44f6921`.
 
 ## 4. UI + desain (4/5)
 
