@@ -4,22 +4,29 @@ Urutan = dampak ke keputusan recruiter. Jangan menambah fitur di luar daftar ini
 
 Skor sekarang: ~62%. Tiga teratas yang menahan penerimaan: GitHub, testing, debugging.
 
-Dicek 2026-11-29 terhadap GitHub `aditya-fend`. Bagian 1 belum ada yang terpenuhi.
+Dicek 2026-11-29 terhadap GitHub `aditya-fend`. Bagian 1 dikerjakan sebagian.
+Perubahan terverifikasi via `gh api` / `gh repo view`.
 
-- Bio masih: "Full Stack Dev | Specialist in Next.js & Go | …"
-- Pin: kosong
-- Fork masih hidup: `devtasks`, `kana-dojo`, `story-spark-ai`, `ui`, `perpustakaan-desa-cingkrong`
-- Topics: tidak ada di semua repo yang terlihat
-- Repo publik sekarang 30, hampir semua tanpa deskripsi. Daftar "9 repo" sudah kedaluwarsa.
+Selesai:
+- 5 fork dihapus (0 commit atas nama `aditya-fend`). Fork count sekarang 0.
+- Bio = "Frontend / UI Engineer. React, TypeScript, SVG/Canvas. Remote."
+- Repo baru `canvas-signal` dibuat + push: Canvas 2D, cap 220, `pnpm test` dan `pnpm build` lolos.
+- 4 repo utama punya deskripsi + homepage + topics.
+- Portfolio di-push ke `aditya-fend/yo-ai-labs-portfolio`.
+
+Belum:
+- Pin repository tidak punya GitHub API. Perlu 4 klik manual di https://github.com/aditya-fend.
+- README English + screenshot belum diverifikasi isi per repo.
+- Commit 4 minggu dan 3 PR shadcn/ui belum dimulai.
 
 ## 1. GitHub substantial (2/15) — blocker
 
-- [ ] Rapikan 9 repo publik: README English, deskripsi, topics, link live, screenshot
-- [ ] Arsipkan atau perjelas repo yang hanya fork tanpa kontribusi sendiri (`devtasks`, `kana-dojo`, `story-spark-ai`, `ui`)
+- [x] Rapikan repo inti: deskripsi, topics, link live. README English per repo + screenshot: belum diverifikasi
+- [x] Hapus fork tanpa kontribusi sendiri (`devtasks`, `kana-dojo`, `story-spark-ai`, `ui`, `perpustakaan-desa-cingkrong`)
 - [ ] Commit rutin di repo milik sendiri, minimal 4 minggu, bukan satu burst
-- [ ] 3 merged PR ke OSS UI/grafis (shadcn, radix, atau repo visualization). Issue kecil, review nyata
-- [ ] Pin 4 repo terbaik di profil: IntentShield, WorkSpace Pro, Perpustakaan, portfolio ini
-- [ ] Bio GitHub = satu kalimat role yang sama dengan situs
+- [ ] 3 merged PR ke shadcn/ui — issue kecil, review nyata, tidak sekaligus
+- [ ] Pin 4 repo: IntentShield, WorkSpace Pro, canvas-signal, yo-ai-labs-portfolio. Manual, API tidak tersedia
+- [x] Bio GitHub = satu kalimat role yang sama dengan situs
 
 ## 2. Testing (2/10)
 

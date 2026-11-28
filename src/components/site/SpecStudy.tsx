@@ -2,6 +2,16 @@
 
 import { useState } from "react";
 
+/** The acceptance criteria displayed in the study — kept as data so tests can assert them. */
+export const SPEC_CRITERIA = {
+  padding: 20,
+  radius: 14,
+  grid: 8,
+  minContrastRatio: 4.5,
+  stateDurationMs: 200,
+  checks: 24,
+} as const;
+
 type State = "idle" | "running" | "passed";
 
 const states: Record<

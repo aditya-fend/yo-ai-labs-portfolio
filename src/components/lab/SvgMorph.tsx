@@ -13,6 +13,8 @@ const shapeLabels: Record<Shape, string> = {
   bloom: "Bloom",
 };
 
+const INITIAL_PATH = toPath(radiiFor("orbit"));
+
 function radiiFor(shape: Shape): number[] {
   return Array.from({ length: SAMPLES }, (_, index) => {
     const theta = (index / SAMPLES) * Math.PI * 2 - Math.PI / 2;
@@ -134,7 +136,7 @@ export function SvgMorph() {
           <g className="origin-center transition-transform duration-700 ease-out group-hover:scale-[1.035]">
             <path
               ref={pathRef}
-              d={toPath(currentRef.current)}
+              d={INITIAL_PATH}
               fill="url(#morph-fill)"
               stroke="url(#morph-stroke)"
               strokeWidth="1.4"

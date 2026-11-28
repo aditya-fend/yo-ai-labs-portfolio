@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from "react";
 
 type Particle = { x: number; y: number; vx: number; vy: number };
 
-const MAX_PARTICLES = 90;
+export const MAX_PARTICLES = 90;
+
+/** Invariant used by the spec: particles are always capped. */
+export function particleCount(width: number, height: number): number {
+  return Math.min(MAX_PARTICLES, Math.round((width * height) / 4800));
+}
 
 export function ParticleField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,8 +35,7 @@ export function ParticleField() {
     const pointer = { x: -9999, y: -9999 };
 
     const seed = () => {
-      const count = Math.min(MAX_PARTICLES, Math.round((width * height) / 4800));
-      particles = Array.from({ length: count }, () => ({
+      particles = Array.from({ length: particleCount(width, height) }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.45,

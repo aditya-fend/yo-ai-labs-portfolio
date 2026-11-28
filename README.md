@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend / UI Engineer Portfolio
 
-## Getting Started
+Portfolio for the YO AI Labs Frontend / UI Engineer role. Next.js 16, React 19, TypeScript (strict), Tailwind CSS 4. Canvas 2D + SVG for the interactive lab; no animation library.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm lint
+pnpm test
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Testing
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`pnpm test` runs Vitest (jsdom). Three suites:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Suite | What it proves |
+|---|---|
+| `tests/spec-study.test.ts` | The displayed acceptance criteria are real data: padding 20, radius 14, 8px grid, contrast >= 4.5:1, state change <= 300ms. |
+| `tests/particle-field.test.tsx` | Particle count is capped; on unmount the rAF is cancelled and all three pointer listeners are removed. |
+| `tests/data-contract.test.ts` | Every project has a valid `https://` live URL, GitHub repo URL, valid accent hex, and non-empty highlights. |
 
-## Learn More
+**Passing** = all 6 assertions green, `pnpm lint` clean, `pnpm build` with zero TypeScript errors. CI (`.github/workflows/ci.yml`) runs all three on every push and pull request.
 
-To learn more about Next.js, take a look at the following resources:
+`tests/setup.ts` stubs Canvas 2D and Intersection/Resize observers because jsdom does not implement them. It is test-only and excluded from the app bundle.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Vercel: https://yo-ai-labs-portfolio.vercel.app
 
-## Deploy on Vercel
+## Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/data/portfolio.ts` — single source of truth for all content
+- `src/components/site/` — page sections
+- `src/components/lab/` — Canvas 2D / SVG experiments
+- `tests/` — unit and DOM tests

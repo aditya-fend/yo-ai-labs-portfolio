@@ -16,7 +16,11 @@ export function WaveformLab() {
   const phaseRef = useRef(0);
   const [amplitude, setAmplitude] = useState(1);
   const [frequency, setFrequency] = useState(2.2);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(
+    () =>
+      typeof window === "undefined" ||
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -127,12 +131,6 @@ export function WaveformLab() {
 
     return () => window.cancelAnimationFrame(frame);
   }, [playing]);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPlaying(false);
-    }
-  }, []);
 
   return (
     <div>

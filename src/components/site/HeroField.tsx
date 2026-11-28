@@ -22,7 +22,7 @@ export function HeroField() {
     let height = 0;
     let frame = 0;
     let time = 0;
-    let running = true;
+    const running = true;
     let visible = true;
     const pointer = { x: -9999, y: -9999, strength: 0 };
 
