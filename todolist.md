@@ -28,14 +28,17 @@ Belum:
 - [ ] Pin 4 repo: IntentShield, WorkSpace Pro, canvas-signal, yo-ai-labs-portfolio. Manual, API tidak tersedia
 - [x] Bio GitHub = satu kalimat role yang sama dengan situs
 
-## 2. Testing (2/10)
+## 2. Testing (2/10) — SELESAI 2026-11-29
 
-- [ ] Pasang Vitest. Jangan biarkan Playwright/Vitest tertulis di skills sebelum ada
-- [ ] Test `SpecStudy` success criteria: padding 20, radius 14, contrast, reduced-motion
-- [ ] Test 1 komponen lab: particle count cap, cleanup listener saat unmount
-- [ ] Test 1 data contract: `projects` punya live URL valid, accent hex valid
-- [ ] Dokumentasikan cara menjalankan test dan apa yang dianggap lulus
-- [ ] CI GitHub Action: `pnpm test` dan `pnpm lint` pada push
+- [x] Vitest 5.1.2 + jsdom terpasang. 3 suite, 6 test lolos
+- [x] Test `SpecStudy`: padding 20, radius 14, grid 8, contrast >= 4.5, state <= 300ms (diexport sbg `SPEC_CRITERIA`)
+- [x] Test `ParticleField`: cap 90 + cleanup rAF dan 3 pointer listener saat unmount (`particleCount()` diexport)
+- [x] Test data contract: `projects` live URL https, repo github.com, accent hex valid
+- [x] README: cara jalan test + definisi lulus
+- [x] `.github/workflows/ci.yml`: `pnpm lint`, `pnpm test`, `pnpm build` pada push + PR
+
+Verifikasi: `pnpm test` exit 0 (6/6), `pnpm lint` exit 0, `pnpm build` exit 0 (TS bersih). Commit `bf2ec48`.
+Perbaikan ikutan: lint error di `WaveformLab`, `HeroField`, `SvgMorph` diperbaiki.
 
 ## 3. Debugging (3/10)
 
