@@ -49,15 +49,29 @@ Perbaikan ikutan: lint error di `WaveformLab`, `HeroField`, `SvgMorph` diperbaik
 
 Verifikasi: `pnpm build` exit 0, `pnpm lint` exit 0, `pnpm test` 6/6. Commit `44f6921`.
 
-## 4. UI + desain (4/5)
+## 4. UI + desain (4/5) — SELESAI 2026-11-29
 
-- [ ] Satu studi singkat: keputusan tipe, grid, warna, dan apa yang ditolak
-- [ ] Kalau ada Figma, tampilkan frame sumber di samping hasil. Kalau tidak, jangan klaim Figma
+- [x] Studi singkat: 4 keputusan (type, grid, color, motion) + 3 yang ditolak + 4 token nyata — `src/data/design-study.ts`
+- [x] Section `#design` di situs + nav link
+- [x] Tidak ada Figma di repo, jadi tidak diklaim. Skill `Figma` di `portfolio.ts` tetap ada — perlu diverifikasi/claim diperbaiki di bagian 5
 
-## 5. English + prosedur verifikasi (7/8)
+Verifikasi: `pnpm build` exit 0, `pnpm lint` exit 0, `pnpm test` 6/6. Commit `9e24bb5`.
 
-- [ ] Per proyek: expected behavior, langkah cek, hasil lulus/gagal
-- [ ] Proofread bio, highlights, dan metadata. Hapus klaim yang tidak punya artefak
+## 5. English + prosedur verifikasi (8/8) — SELESAI 2026-11-29
+
+- [x] Per proyek: expected behavior, langkah cek, hasil lulus/gagal — `verify` di `src/data/portfolio.ts`, dirender komponen `<Verify>` di `Projects.tsx` (expected + result selalu tampil, langkah di `<details>`)
+- [x] Proofread bio, highlights, metadata. Hapus klaim tanpa artefak
+
+Verifikasi: `pnpm lint` exit 0, `pnpm test` 7/7, `pnpm build` exit 0.
+Situs live: https://yo-ai-labs-portfolio.vercel.app (HTTP 200, dicek anonim, judul benar, email tampil).
+
+Klaim yang dihapus (tanpa artefak):
+- `Figma` dan `Playwright` di skills/ticker — tidak ada file atau tes yang membuktikannya.
+- Live URL IntentShield dan WorkSpace Pro — keduanya 404; homepage repo juga dikosongkan.
+- `nilaikita` (repo 404), section "Open source" (kontribusi tidak tersisa).
+- `perpustakaan-desa-cingkrong`, `devtasks` — fork sudah dihapus, 0 commit.
+- Email placeholder `hello@adityafend.dev` → `adityafend@gmail.com`.
+- Stats: 6 public repo (dicek via API), 7 test hijau, 2 tahun.
 
 ## 6. Reference implementation (8/10)
 

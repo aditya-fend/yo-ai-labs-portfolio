@@ -20,7 +20,7 @@ export function DebugCase() {
     <section id="debug" className="section">
       <div className="wrap">
         <SectionHeader
-          index="05b"
+          index="05"
           label="Debugging"
           title={title}
           note={`A real debugging session in ${project}, reconstructed from git history.`}

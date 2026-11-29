@@ -8,7 +8,7 @@ export function DesignStudy() {
     <section id="design" className="section">
       <div className="wrap">
         <SectionHeader
-          index="05c"
+          index="06"
           label="Design system"
           title={title}
           note={`${decisions.length} decisions · ${tokens.length} tokens · ${rejected.length} rejected`}

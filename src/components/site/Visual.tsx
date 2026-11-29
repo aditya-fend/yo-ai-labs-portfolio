@@ -6,7 +6,7 @@ export function Visual() {
     <section id="spec" className="section">
       <div className="wrap">
         <SectionHeader
-          index="05"
+          index="07"
           label="Spec → implementation"
           title={
             <>

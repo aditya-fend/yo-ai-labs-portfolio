@@ -34,7 +34,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://adityafend.dev"),
+  metadataBase: new URL("https://yo-ai-labs-portfolio.vercel.app"),
   title: {
     default: "Aditya Fend — Frontend / UI Engineer",
     template: "%s — Aditya Fend",

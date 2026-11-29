@@ -8,7 +8,7 @@ const ticker = [
   "Canvas 2D",
   "SVG",
   "Next.js 16",
-  "Playwright",
+  "Go",
   "Vitest",
   "Tailwind 4",
 ];

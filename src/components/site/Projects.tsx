@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { projects, type Project } from "@/data/portfolio";
+import { projects, type Project, type ProjectVerify } from "@/data/portfolio";
 import { ArrowUpRight, GitHubIcon } from "@/components/ui/icons";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
@@ -75,6 +75,84 @@ function Highlights({ items, accent }: { items: string[]; accent: string }) {
   );
 }
 
+function StepText({ text }: { text: string }) {
+  const parts = text.split("`");
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <code key={i} className="font-mono text-[0.6875rem] text-ink">
+            {part}
+          </code>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+function Verify({ verify }: { verify: ProjectVerify }) {
+  const match = /^(pass|fail)\s*[—–-]\s*/i.exec(verify.result);
+  const pass = match?.[1].toLowerCase() !== "fail";
+  const detail = match ? verify.result.slice(match[0].length) : verify.result;
+
+  return (
+    <div className="border-t border-line pt-4">
+      <p className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-faint">Verify</p>
+      <p className="mt-2.5 text-[0.8125rem] leading-snug text-muted">{verify.expected}</p>
+
+      <details className="group mt-3 border-t border-line pt-3">
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+          <span
+            aria-hidden="true"
+            className="text-[0.75rem] leading-none transition-transform duration-300 group-open:rotate-90"
+            style={{ color: "var(--accent)" }}
+          >
+            ›
+          </span>
+          Steps
+          <span className="ml-auto text-[0.5625rem] text-faint">{verify.steps.length}</span>
+        </summary>
+        <ol className="mt-3 space-y-2">
+          {verify.steps.map((step, i) => (
+            <li key={step} className="flex gap-2.5 text-[0.75rem] leading-snug text-muted">
+              <span
+                aria-hidden="true"
+                className="font-mono text-[0.625rem] leading-[1.4] tabular-nums"
+                style={{ color: "var(--accent)" }}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span>
+                <StepText text={step} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      </details>
+
+      <p className="mt-3 flex items-start gap-2 border-t border-line pt-3 text-[0.75rem] leading-snug text-muted">
+        <span
+          className="mt-px shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[0.5625rem] uppercase tracking-[0.12em]"
+          style={
+            pass
+              ? {
+                  color: "var(--accent)",
+                  borderColor: "var(--accent)",
+                  backgroundColor: "color-mix(in srgb, var(--accent) 14%, transparent)",
+                }
+              : { color: "var(--faint)", borderColor: "var(--line-strong)" }
+          }
+        >
+          {pass ? "Pass" : "Fail"}
+        </span>
+        <span>{detail}</span>
+      </p>
+    </div>
+  );
+}
+
 export function Projects() {
   const [featured, ...rest] = projects;
   const featuredStyle = { "--accent": featured.accent } as CSSProperties;
@@ -87,12 +165,12 @@ export function Projects() {
           label="Selected work"
           title={
             <>
-              Four builds.
+              {projects.length} builds.
               <br />
               <span className="serif text-signal">Shipped</span> and inspectable.
             </>
           }
-          note="Live products with real users, real constraints, and source you can read. Start with IntentShield."
+          note="Source you can read, plus the exact steps to check each claim. IntentShield and WorkSpace Pro run locally only; their deploys are offline."
         />
 
         <article
@@ -145,6 +223,9 @@ export function Projects() {
                   Intent → review → EIP-712 signature
                 </span>
               </div>
+              <div className="mt-8">
+                <Verify verify={featured.verify} />
+              </div>
             </div>
           </div>
         </article>
@@ -176,6 +257,10 @@ export function Projects() {
 
               <div className="mt-6 flex-1 border-t border-line pt-5">
                 <Highlights items={project.highlights} accent={project.accent} />
+              </div>
+
+              <div className="mt-6">
+                <Verify verify={project.verify} />
               </div>
 
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
