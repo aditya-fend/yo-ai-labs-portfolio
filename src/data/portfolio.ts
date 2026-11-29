@@ -147,6 +147,6 @@ export const projects: Project[] = [
 
 export const stats = [
   { label: "Public repos", value: "6" },
-  { label: "Tests green", value: "7" },
+  { label: "Tests green", value: "23" },
   { label: "Years building", value: "2" },
 ];

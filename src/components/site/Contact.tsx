@@ -11,7 +11,7 @@ export function Contact() {
 
       <div className="wrap relative">
         <div className="flex flex-wrap items-center justify-between gap-4" data-reveal>
-          <p className="eyebrow">08 / Contact</p>
+          <p className="eyebrow">11 / Contact</p>
           <p className="flex items-center gap-2.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">
             <span className="availability-dot size-1.5 rounded-full bg-signal" />
             Available — {profile.availability}

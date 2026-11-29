@@ -11,6 +11,9 @@ const links = [
   { href: "#lab", label: "Lab", id: "lab" },
   { href: "#debug", label: "Debug", id: "debug" },
   { href: "#design", label: "Design", id: "design" },
+  { href: "#task", label: "Task", id: "task" },
+  { href: "#visual-study", label: "Spec", id: "visual-study" },
+  { href: "#flow", label: "Flow", id: "flow" },
   { href: "#contact", label: "Contact", id: "contact" },
 ];
 

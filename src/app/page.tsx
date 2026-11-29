@@ -7,6 +7,9 @@ import { Lab } from "@/components/site/Lab";
 import { DebugCase } from "@/components/site/DebugCase";
 import { DesignStudy } from "@/components/site/DesignStudy";
 import { Visual } from "@/components/site/Visual";
+import { VisualStudy } from "@/components/site/VisualStudy";
+import { TaskBrief } from "@/components/site/TaskBrief";
+import { FlowDemo } from "@/components/site/FlowDemo";
 import { Contact } from "@/components/site/Contact";
 
 export default function Home() {
@@ -22,6 +25,9 @@ export default function Home() {
         <DebugCase />
         <DesignStudy />
         <Visual />
+        <VisualStudy />
+        <TaskBrief />
+        <FlowDemo />
         <Contact />
       </main>
     </>
