@@ -154,6 +154,28 @@ export function MotionProvider() {
           });
         },
       );
+
+      // Intersection Observer reveal — opt-in via data-io, independent of
+      // ScrollTrigger so the two never fight over the same element.
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target as HTMLElement;
+            gsap.from(el, {
+              ...revealConfig(
+                el,
+                (el.dataset.ioVariant as Variant) || "up",
+              ),
+            });
+            io.unobserve(el);
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -10% 0px" },
+      );
+      gsap.utils
+        .toArray<HTMLElement>("[data-io]")
+        .forEach((el) => io.observe(el));
     });
 
     ScrollTrigger.refresh();
