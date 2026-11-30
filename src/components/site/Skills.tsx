@@ -16,17 +16,22 @@ export function Skills() {
             </>
           }
           note="The tools I reach for to take an interface from mockup to tested, shipped build."
+          mark="skills"
         />
 
-        <div className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
+        <div className="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4" data-stagger>
           {skillGroups.map((group, index) => (
             <div
               key={group.title}
-              className="group relative bg-bg p-6 transition-colors duration-500 hover:bg-surface lg:p-7"
+              className="group relative overflow-hidden bg-bg p-6 transition-colors duration-500 hover:bg-surface lg:p-7"
               data-reveal
             >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-signal/70 transition-transform duration-500 group-hover:scale-x-100"
+              />
               <div className="flex items-baseline justify-between">
-                <h3 className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-ink">
+                <h3 className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-ink transition-colors duration-500 group-hover:text-signal">
                   {group.title}
                 </h3>
                 <span className="font-mono text-[0.625rem] text-faint">
@@ -38,7 +43,7 @@ export function Skills() {
                 {group.items.map((item) => (
                   <li
                     key={item}
-                    className="border border-line px-2 py-1 font-mono text-[0.625rem] tracking-[0.04em] text-muted transition-colors duration-300 group-hover:border-line-strong group-hover:text-ink"
+                    className="border border-line px-2 py-1 font-mono text-[0.625rem] tracking-[0.04em] text-muted transition-[color,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-signal/60 hover:text-ink group-hover:border-line-strong group-hover:text-ink"
                   >
                     {item}
                   </li>

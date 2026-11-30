@@ -49,7 +49,7 @@ function Stack({ items }: { items: string[] }) {
       {items.map((item) => (
         <li
           key={item}
-          className="rounded-full border border-line px-2.5 py-1 font-mono text-[0.625rem] tracking-[0.02em] text-muted"
+          className="tag rounded-full border border-line px-2.5 py-1 font-mono text-[0.625rem] tracking-[0.02em] text-muted"
         >
           {item}
         </li>
@@ -171,12 +171,14 @@ export function Projects() {
             </>
           }
           note="Source you can read, plus the exact steps to check each claim. IntentShield and WorkSpace Pro run locally only; their deploys are offline."
+          mark="work"
         />
 
         <article
-          className="project-card mt-14 p-6 sm:p-9 lg:mt-20 lg:p-12"
+          className="project-card mt-10 p-6 sm:p-9 lg:p-12"
           style={featuredStyle}
           data-reveal
+          data-spotlight
         >
           <span className="rail" aria-hidden="true" />
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
@@ -186,7 +188,7 @@ export function Projects() {
                 <span className="text-faint">{featured.role}</span>
               </div>
 
-              <h3 className="display mt-6 text-[clamp(2.75rem,6vw,5.25rem)]">
+              <h3 className="display mt-6 text-balance text-[clamp(2.75rem,6vw,5.25rem)]">
                 {featured.name}
               </h3>
               <p className="mt-5 max-w-xl text-[0.9375rem] leading-relaxed text-muted">
@@ -230,13 +232,14 @@ export function Projects() {
           </div>
         </article>
 
-        <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid gap-5 md:grid-cols-2" data-stagger>
           {rest.map((project, index) => (
             <article
               key={project.slug}
               className="project-card flex h-full flex-col p-6 sm:p-7"
               style={{ "--accent": project.accent } as CSSProperties}
               data-reveal
+              data-spotlight
             >
               <span className="rail" aria-hidden="true" />
               <div className="flex items-baseline justify-between gap-3 font-mono text-[0.625rem] uppercase tracking-[0.16em]">

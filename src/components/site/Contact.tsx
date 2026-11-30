@@ -1,5 +1,6 @@
 import { profile } from "@/data/portfolio";
 import { ArrowUpRight, GitHubIcon, MailIcon } from "@/components/ui/icons";
+import { AsciiMark } from "./AsciiMark";
 
 export function Contact() {
   return (
@@ -7,11 +8,17 @@ export function Contact() {
       <div
         className="pointer-events-none absolute -bottom-64 left-1/2 size-[42rem] -translate-x-1/2 rounded-full bg-signal/[0.06] blur-[150px]"
         aria-hidden="true"
+        data-parallax="12"
       />
 
       <div className="wrap relative">
         <div className="flex flex-wrap items-center justify-between gap-4" data-reveal>
-          <p className="eyebrow">11 / Contact</p>
+          <div>
+            <p className="eyebrow">11 / Contact</p>
+            <div className="mt-6">
+              <AsciiMark kind="contact" />
+            </div>
+          </div>
           <p className="flex items-center gap-2.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">
             <span className="availability-dot size-1.5 rounded-full bg-signal" />
             Available — {profile.availability}
@@ -19,7 +26,7 @@ export function Contact() {
         </div>
 
         <h2
-          className="display mt-8 max-w-5xl text-[clamp(2.9rem,8vw,7rem)]"
+          className="display mt-8 max-w-5xl text-balance text-[clamp(2.9rem,8vw,7rem)]"
           data-reveal
         >
           Let&apos;s build
@@ -28,13 +35,13 @@ export function Contact() {
           <span className="serif text-signal">precise.</span>
         </h2>
 
-        <div className="mt-12 grid gap-10 border-t border-line pt-10 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-10 grid gap-8 border-t border-line pt-6 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
             <a
               href={`mailto:${profile.email}`}
-              className="group inline-flex max-w-full items-center gap-4"
+              className="mail-link group"
             >
-              <span className="font-mono text-[clamp(1.1rem,3.4vw,2rem)] tracking-[-0.04em] text-ink">
+              <span className="mail-text font-mono text-[clamp(1.1rem,3.4vw,2rem)] tracking-[-0.04em] text-ink">
                 {profile.email}
               </span>
               <span className="grid size-10 shrink-0 place-items-center rounded-full border border-line-strong transition-all duration-300 group-hover:border-signal group-hover:bg-signal group-hover:text-black">
@@ -90,7 +97,7 @@ export function Contact() {
           </div>
         </div>
 
-        <footer className="mt-20 flex flex-col gap-4 border-t border-line pt-6 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-faint sm:flex-row sm:items-center sm:justify-between">
+        <footer className="mt-10 flex flex-col gap-4 border-t border-line pt-6 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-faint sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 {profile.name}</p>
           <p className="text-muted">
             Next.js 16 · Canvas 2D · SVG · no UI dependencies

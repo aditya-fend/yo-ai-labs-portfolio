@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/portfolio";
 import { ArrowUpRight, GitHubIcon, MailIcon } from "@/components/ui/icons";
 
+// Order follows the sections in app/page.tsx — same sequence, same numbering.
 const links = [
   { href: "#about", label: "About", id: "about" },
   { href: "#skills", label: "Skills", id: "skills" },
@@ -11,8 +12,9 @@ const links = [
   { href: "#lab", label: "Lab", id: "lab" },
   { href: "#debug", label: "Debug", id: "debug" },
   { href: "#design", label: "Design", id: "design" },
+  { href: "#spec", label: "Spec", id: "spec" },
+  { href: "#visual-study", label: "Study", id: "visual-study" },
   { href: "#task", label: "Task", id: "task" },
-  { href: "#visual-study", label: "Spec", id: "visual-study" },
   { href: "#flow", label: "Flow", id: "flow" },
   { href: "#contact", label: "Contact", id: "contact" },
 ];
@@ -23,12 +25,25 @@ export function Nav() {
   const [active, setActive] = useState<string>("");
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const progress = max > 0 ? Math.min(1, doc.scrollTop / max) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -78,6 +93,7 @@ export function Nav() {
           : "border-b border-transparent"
       }`}
     >
+      <div ref={progressRef} className="nav-progress" aria-hidden="true" />
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-6">
         <a
           href="#top"
@@ -96,13 +112,13 @@ export function Nav() {
           </span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-4 md:flex">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
               aria-current={active === link.id ? "true" : undefined}
-              className={`link-underline font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-colors duration-300 ${
+              className={`nav-link link-underline relative px-1 py-2 font-mono text-[0.8125rem] uppercase tracking-[0.14em] transition-colors duration-300 ${
                 active === link.id ? "text-signal" : "text-muted hover:text-ink"
               }`}
             >
@@ -164,13 +180,15 @@ export function Nav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="group flex items-baseline justify-between border-b border-line py-5"
+                  className="group flex items-baseline justify-between border-b border-line py-3.5"
                 >
                   <span className="flex items-baseline gap-4">
-                    <span className="font-mono text-[0.625rem] text-faint">
-                      0{index + 1}
+                    <span className="font-mono text-[0.625rem] text-faint transition-colors duration-300 group-hover:text-signal">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span className="display text-4xl">{link.label}</span>
+                    <span className="display text-4xl transition-transform duration-500 group-hover:translate-x-1.5">
+                      {link.label}
+                    </span>
                   </span>
                   <ArrowUpRight className="text-faint transition-colors group-hover:text-signal" />
                 </a>

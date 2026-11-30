@@ -110,7 +110,7 @@ export function FlowDemo() {
   const label =
     "mb-2 block font-mono text-[0.625rem] uppercase tracking-[0.16em] text-faint sm:mb-0 sm:mt-1.5";
   const field =
-    "w-full border border-line bg-surface px-3 py-2.5 text-[0.9375rem] text-ink placeholder:text-faint focus-visible:border-signal";
+    "field w-full border border-line bg-surface px-3 py-2.5 text-[0.9375rem] text-ink placeholder:text-faint focus-visible:border-signal";
   const errText = "mt-2 block font-mono text-[0.6875rem] text-signal";
 
   return (
@@ -127,99 +127,102 @@ export function FlowDemo() {
             </>
           }
           note={flowCopy.note}
+          mark="flow"
         />
 
-        <div className="mt-14 max-w-3xl border border-line lg:mt-20" data-reveal>
-          <ol className="grid grid-cols-3 divide-x divide-line border-b border-line">
-            {flowSteps.map((item, index) => {
-              const active = index === step;
-              return (
-                <li
-                  key={item.id}
-                  className="px-4 py-4 sm:px-6"
-                  aria-current={active ? "step" : undefined}
-                >
-                  <span
-                    className={`font-mono text-[0.625rem] uppercase tracking-[0.16em] ${
-                      active ? "text-signal" : "text-faint"
-                    }`}
+        <div className="mt-10 grid gap-6 border-t border-line pt-6 lg:grid-cols-12 lg:gap-10" data-reveal>
+          <div className="lg:col-span-8">
+            <div className="border border-line">
+              <ol className="grid grid-cols-3 divide-x divide-line border-b border-line">
+              {flowSteps.map((item, index) => {
+                const active = index === step;
+                return (
+                  <li
+                    key={item.id}
+                    className="px-4 py-4 sm:px-6"
+                    aria-current={active ? "step" : undefined}
                   >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`ml-2 text-[0.9375rem] ${active ? "text-ink" : "text-muted"}`}
-                  >
-                    {item.title}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+                    <span
+                      className={`font-mono text-[0.625rem] uppercase tracking-[0.16em] ${
+                        active ? "text-signal" : "text-faint"
+                      }`}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`ml-2 text-[0.9375rem] ${active ? "text-ink" : "text-muted"}`}
+                    >
+                      {item.title}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
 
-          <div className="px-4 py-8 sm:px-6" aria-busy={pending}>
-            <div className="flex items-baseline justify-between gap-4">
-              <h3 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted">
-                Step {step + 1} / {flowSteps.length} · {flowSteps[step].title}
-              </h3>
-              <span className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-faint">
-                Local
-              </span>
-            </div>
-            <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
-              {flowSteps[step].hint}
-            </p>
-
-            {status === "success" && result?.ok ? (
-              <div className="mt-8 border border-line bg-surface p-5">
-                <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-faint">
-                  {flowCopy.receiptId}
-                </p>
-                <p className="mt-2 font-mono text-lg text-signal">{result.id}</p>
-                <p className="mt-3 text-[0.8125rem] leading-relaxed text-muted">
-                  Signed locally. Nothing was sent anywhere.
-                </p>
-                <button type="button" className="btn btn-signal mt-6" onClick={reset}>
-                  {flowCopy.signAgain}
-                </button>
+            <div className="px-4 py-8 sm:px-6" aria-busy={pending}>
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted">
+                  Step {step + 1} / {flowSteps.length} · {flowSteps[step].title}
+                </h3>
+                <span className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-faint">
+                  Local
+                </span>
               </div>
-            ) : null}
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
+                {flowSteps[step].hint}
+              </p>
 
-            {status !== "success" ? (
-              <>
-                {step === 0 ? (
-                  <div className="mt-8">
-                    <div className={row}>
-                      <label htmlFor="flow-intent" className={label}>
-                        {flowCopy.intentLabel}
-                      </label>
-                      <div className="sm:col-span-9">
-                        <textarea
-                          id="flow-intent"
-                          ref={intentRef}
-                          rows={3}
-                          className={field}
-                          placeholder="e.g. Pay 40 credits for a 1 hour image license"
-                          value={intent}
-                          disabled={pending}
-                          aria-invalid={Boolean(errors.intent)}
-                          aria-describedby={
-                            errors.intent ? "flow-intent-error" : "flow-intent-help"
-                          }
-                          onChange={(event) => {
-                            setIntent(event.target.value);
-                            if (errors.intent) setErrors({});
-                          }}
-                        />
-                        {errors.intent ? (
-                          <p id="flow-intent-error" className={errText} role="alert">
-                            {errors.intent}
-                          </p>
-                        ) : (
-                          <p id="flow-intent-help" className="mt-2 text-[0.8125rem] text-muted">
-                            {flowCopy.intentHelp}
-                          </p>
-                        )}
-                      </div>
+              {status === "success" && result?.ok ? (
+                <div className="mt-8 border border-line bg-surface p-5">
+                  <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-faint">
+                    {flowCopy.receiptId}
+                  </p>
+                  <p className="mt-2 font-mono text-lg text-signal">{result.id}</p>
+                  <p className="mt-3 text-[0.8125rem] leading-relaxed text-muted">
+                    Signed locally. Nothing was sent anywhere.
+                  </p>
+                  <button type="button" className="btn btn-signal mt-6" onClick={reset}>
+                    {flowCopy.signAgain}
+                  </button>
+                </div>
+              ) : null}
+
+              {status !== "success" ? (
+                <>
+                  {step === 0 ? (
+                    <div className="mt-8">
+                      <div className={row}>
+                        <label htmlFor="flow-intent" className={label}>
+                          {flowCopy.intentLabel}
+                        </label>
+                        <div className="sm:col-span-9">
+                          <textarea
+                            id="flow-intent"
+                            ref={intentRef}
+                            rows={3}
+                            className={field}
+                            placeholder="e.g. Pay 40 credits for a 1 hour image license"
+                            value={intent}
+                            disabled={pending}
+                            aria-invalid={Boolean(errors.intent)}
+                            aria-describedby={
+                              errors.intent ? "flow-intent-error" : "flow-intent-help"
+                            }
+                            onChange={(event) => {
+                              setIntent(event.target.value);
+                              if (errors.intent) setErrors({});
+                            }}
+                          />
+                          {errors.intent ? (
+                            <p id="flow-intent-error" className={errText} role="alert">
+                              {errors.intent}
+                            </p>
+                          ) : (
+                            <p id="flow-intent-help" className="mt-2 text-[0.8125rem] text-muted">
+                              {flowCopy.intentHelp}
+                            </p>
+                          )}
+                        </div>
                     </div>
                   </div>
                 ) : null}
@@ -365,12 +368,34 @@ export function FlowDemo() {
                 </div>
               </>
             ) : null}
+            </div>
           </div>
+          </div>
+          <aside className="relative lg:col-span-4">
+            <div className="scroll-mark -bottom-4 right-0 size-40" aria-hidden="true" />
+            <h3 className="relative font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-faint">
+              The three steps
+            </h3>
+            <ol className="mt-4 border-t border-line">
+              {flowSteps.map((item, index) => (
+                <li
+                  key={item.id}
+                  className={`flex gap-4 border-b border-line py-3 ${
+                    index === step ? "text-ink" : "text-muted"
+                  }`}
+                >
+                  <span className={`font-mono text-[0.6875rem] ${index === step ? "text-signal" : "text-faint"}`}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-[0.8125rem] leading-relaxed">{item.title}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="relative mt-5 font-mono text-[0.6875rem] uppercase leading-relaxed tracking-[0.16em] text-faint">
+              {flowCopy.simNote}
+            </p>
+          </aside>
         </div>
-
-        <p className="mt-6 max-w-3xl font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-faint">
-          {flowCopy.simNote}
-        </p>
       </div>
     </section>
   );

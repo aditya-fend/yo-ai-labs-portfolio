@@ -19,8 +19,9 @@ function LabCard({
 }) {
   return (
     <div
-      className={`flex flex-col border border-line bg-surface/40 transition-colors duration-500 hover:border-line-strong ${className}`}
+      className={`tile flex flex-col border border-line bg-surface/40 transition-colors duration-500 hover:border-line-strong ${className}`}
       data-reveal
+      data-spotlight
     >
       <div className="flex items-start justify-between gap-4 border-b border-line p-5">
         <div>
@@ -50,9 +51,10 @@ export function Lab() {
             </>
           }
           note="Three small, self-contained pieces. Real pointer input, real controls, capped work per frame — and nothing left running after unmount."
+          mark="lab"
         />
 
-        <div className="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-12">
+        <div className="mt-14 grid gap-4 lg:mt-20 lg:grid-cols-12" data-stagger>
           <LabCard
             index="01"
             title="Particle field"

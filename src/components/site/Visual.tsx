@@ -17,9 +17,10 @@ export function Visual() {
             </>
           }
           note="One compact example of the loop I run on real work: define the target, build to it, then prove the result against objective criteria."
+          mark="spec"
         />
 
-        <div className="mt-14 lg:mt-20">
+        <div className="mt-10 border-t border-line pt-6">
           <SpecStudy />
         </div>
       </div>

@@ -201,7 +201,7 @@ export function SpecStudy() {
   const current = states[state];
 
   return (
-    <div className="border border-line bg-surface/40" data-reveal>
+    <div className="tile border border-line bg-surface/40" data-reveal data-spotlight>
       <div className="grid lg:grid-cols-2">
         <div className="border-b border-line p-5 sm:p-7 lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between gap-4">
