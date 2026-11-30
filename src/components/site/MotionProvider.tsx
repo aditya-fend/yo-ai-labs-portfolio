@@ -8,8 +8,50 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-// Lenis drives scroll, ScrollTrigger reads it. One rAF loop, one teardown.
-// ponytail: meaningful blocks only; animating every text node causes jank.
+type Variant = "up" | "scale" | "fade-left" | "fade-right" | "clip";
+
+// Pointer spotlight: one listener, CSS vars only. Cards do the painting.
+const onPointer = (event: PointerEvent) => {
+  const spot = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+    "[data-spotlight]",
+  );
+  if (!spot) return;
+  const rect = spot.getBoundingClientRect();
+  spot.style.setProperty("--px", `${event.clientX - rect.left}px`);
+  spot.style.setProperty("--py", `${event.clientY - rect.top}px`);
+};
+
+// Build a per-variant tween config. Every variant uses immediateRender: false
+// so content stays visible until its ScrollTrigger fires — a missed trigger
+// can never leave the page blank. clearProps onComplete hands transform back
+// to CSS so hover lifts (scale, spotlight, etc.) keep working after reveal.
+function revealConfig(el: HTMLElement, variant: Variant) {
+  const base = {
+    duration: 0.8,
+    ease: "power2.out",
+    immediateRender: false,
+    onComplete: () => gsap.set(el, { clearProps: "transform,opacity" }),
+  } as const;
+  switch (variant) {
+    case "scale":
+      return { ...base, scale: 0.8, opacity: 0 };
+    case "fade-left":
+      return { ...base, x: -30, opacity: 0 };
+    case "fade-right":
+      return { ...base, x: 30, opacity: 0 };
+    case "clip":
+      return {
+        ...base,
+        scaleY: 0,
+        opacity: 1,
+        transformOrigin: "50% 0%",
+      };
+    case "up":
+    default:
+      return { ...base, y: 28, opacity: 0 };
+  }
+}
+
 export function MotionProvider() {
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,56 +70,35 @@ export function MotionProvider() {
     };
     raf = requestAnimationFrame(loop);
 
-    // Pointer spotlight: one listener, CSS vars only. Cards do the painting.
-    const onPointer = (event: PointerEvent) => {
-      const spot = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-        "[data-spotlight]",
-      );
-      if (!spot) return;
-      const rect = spot.getBoundingClientRect();
-      spot.style.setProperty("--px", `${event.clientX - rect.left}px`);
-      spot.style.setProperty("--py", `${event.clientY - rect.top}px`);
-    };
     window.addEventListener("pointermove", onPointer, { passive: true });
 
     const ctx = gsap.context(() => {
-      // immediateRender: false keeps content visible until its trigger fires,
-      // so a missed trigger can never leave the page blank.
-      // clearProps hands transform back to CSS once the tween lands, otherwise
-      // the inline matrix from GSAP would kill the hover lift on cards.
+      // Individual block reveals with variants.
       gsap.utils.toArray<HTMLElement>("section > .wrap > *").forEach((el) => {
         if (el.matches("[data-stagger]")) return;
         if (el.getBoundingClientRect().top < window.innerHeight * 0.88) return;
         gsap.from(el, {
-          y: 28,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          immediateRender: false,
-          onComplete: () => gsap.set(el, { clearProps: "transform,opacity" }),
+          ...revealConfig(el, (el.dataset.motionVariant as Variant) || "up"),
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
         });
       });
 
+      // Generic [data-reveal] blocks.
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
         if (el.parentElement?.matches("[data-stagger]")) return;
         if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
         gsap.from(el, {
-          y: 20,
-          opacity: 0,
-          duration: 0.7,
-          ease: "power2.out",
-          immediateRender: false,
-          onComplete: () => gsap.set(el, { clearProps: "transform,opacity" }),
+          ...revealConfig(el, (el.dataset.motionVariant as Variant) || "up"),
           scrollTrigger: { trigger: el, start: "top 90%", once: true },
         });
       });
 
-      // Grid children get their own stagger so a row reads as one gesture.
+      // Grid children stagger — one gesture per row.
       gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach((group) => {
         const items = Array.from(group.children) as HTMLElement[];
         if (!items.length) return;
-        if (items[0].getBoundingClientRect().top < window.innerHeight * 0.9) return;
+        if (items[0].getBoundingClientRect().top < window.innerHeight * 0.9)
+          return;
         gsap.from(items, {
           y: 26,
           opacity: 0,
@@ -90,8 +111,7 @@ export function MotionProvider() {
         });
       });
 
-      // Ornament parallax. Transform only — depth is a fraction of the
-      // element's own height, so nothing can leak into the layout.
+      // Ornament parallax. Transform only; scrub keeps it cheap.
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
         const depth = Number(el.dataset.parallax) || 5;
         gsap.fromTo(
@@ -110,26 +130,30 @@ export function MotionProvider() {
         );
       });
 
-      // Line-level text reveal on headings and lead paragraphs. SplitText
-      // restores original markup on revert, so React stays the source of truth.
-      gsap.utils.toArray<HTMLElement>("h1, h2, .display, p.eyebrow").forEach((el) => {
-        if (el.querySelector("pre, code")) return;
-        if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
-        const split = SplitText.create(el, {
-          type: "lines",
-          linesClass: "split-line",
-          mask: "lines",
-        });
-        gsap.from(split.lines, {
-          yPercent: 110,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
-        });
-      });
+      // Line-level text reveal (SplitText). clearProps frees CSS hover states.
+      gsap.utils.toArray<HTMLElement>("h1, h2, .display, p.eyebrow").forEach(
+        (el) => {
+          if (el.querySelector("pre, code")) return;
+          if (el.getBoundingClientRect().top < window.innerHeight * 0.9)
+            return;
+          const split = SplitText.create(el, {
+            type: "lines",
+            linesClass: "split-line",
+            mask: "lines",
+          });
+          gsap.from(split.lines, {
+            yPercent: 110,
+            opacity: 0,
+            duration: 0.9,
+            stagger: 0.08,
+            ease: "power3.out",
+            immediateRender: false,
+            onComplete: () =>
+              gsap.set(split.lines, { clearProps: "transform,opacity" }),
+            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          });
+        },
+      );
     });
 
     ScrollTrigger.refresh();
