@@ -8,7 +8,28 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-type Variant = "up" | "scale" | "fade-left" | "fade-right" | "clip";
+type Variant =
+  | "up"
+  | "down"
+  | "scale"
+  | "fade-left"
+  | "fade-right"
+  | "clip"
+  | "tilt"
+  | "skew"
+  | "blur"
+  | "flip";
+
+// Elemen yang sudah pernah di-reveal sepenuhnya tidak usah di-obs ulang.
+const revealed = new WeakSet<HTMLElement>();
+
+function alreadyRevealed(el: HTMLElement) {
+  return revealed.has(el);
+}
+
+function markRevealed(el: HTMLElement) {
+  revealed.add(el);
+}
 
 // Pointer spotlight: one listener, CSS vars only. Cards do the painting.
 const onPointer = (event: PointerEvent) => {
@@ -21,36 +42,79 @@ const onPointer = (event: PointerEvent) => {
   spot.style.setProperty("--py", `${event.clientY - rect.top}px`);
 };
 
-// Build a per-variant tween config. Every variant uses immediateRender: false
-// so content stays visible until its ScrollTrigger fires — a missed trigger
-// can never leave the page blank. clearProps onComplete hands transform back
-// to CSS so hover lifts (scale, spotlight, etc.) keep working after reveal.
-function revealConfig(el: HTMLElement, variant: Variant) {
-  const base = {
-    duration: 0.8,
-    ease: "power2.out",
-    immediateRender: false,
-    onComplete: () => gsap.set(el, { clearProps: "transform,opacity" }),
-  } as const;
+// Start state applied with gsap.set() the moment an element enters the
+// viewport. Each variant is a different gesture, not a different distance.
+type Start = gsap.TweenVars;
+
+const REST: Start = {
+  x: 0,
+  y: 0,
+  scale: 1,
+  scaleY: 1,
+  rotation: 0,
+  rotationX: 0,
+  skewX: 0,
+  autoAlpha: 1,
+  filter: "blur(0px)",
+};
+
+function startState(variant: Variant): Start {
   switch (variant) {
     case "scale":
-      return { ...base, scale: 0.8, opacity: 0 };
+      return { scale: 0.82, autoAlpha: 0 };
     case "fade-left":
-      return { ...base, x: -30, opacity: 0 };
+      return { x: -48, autoAlpha: 0 };
     case "fade-right":
-      return { ...base, x: 30, opacity: 0 };
+      return { x: 48, autoAlpha: 0 };
+    case "down":
+      return { y: -36, autoAlpha: 0 };
     case "clip":
-      return {
-        ...base,
-        scaleY: 0,
-        opacity: 1,
-        transformOrigin: "50% 0%",
-      };
+      return { scaleY: 0, transformOrigin: "50% 0%" };
+    case "tilt":
+      return { rotation: -6, y: 24, autoAlpha: 0, transformOrigin: "0% 100%" };
+    case "skew":
+      return { skewX: 8, x: -24, autoAlpha: 0 };
+    case "blur":
+      return { filter: "blur(12px)", y: 16, autoAlpha: 0 };
+    case "flip":
+      return { rotationX: -75, transformOrigin: "50% 100%", autoAlpha: 0 };
     case "up":
     default:
-      return { ...base, y: 28, opacity: 0 };
+      return { y: 32, autoAlpha: 0 };
   }
 }
+
+function restFor(from: Start): Start {
+  const rest: Start = {};
+  for (const key of Object.keys(from)) {
+    if (key === "transformOrigin") continue;
+    rest[key] = REST[key];
+  }
+  return rest;
+}
+
+const ROTATION: Variant[] = [
+  "up",
+  "fade-left",
+  "scale",
+  "tilt",
+  "fade-right",
+  "skew",
+  "clip",
+  "blur",
+  "flip",
+  "down",
+];
+
+function variantFor(el: HTMLElement, index: number): Variant {
+  const named = el.dataset.motionVariant as Variant | undefined;
+  if (named && ROTATION.includes(named)) return named;
+  return ROTATION[index % ROTATION.length];
+}
+
+// One entrance tween per element. Stored so scroll updates can overwrite it
+// cleanly without stacking.
+const entranceTween = new WeakMap<HTMLElement, gsap.core.Tween>();
 
 export function MotionProvider() {
   useEffect(() => {
@@ -73,45 +137,104 @@ export function MotionProvider() {
     window.addEventListener("pointermove", onPointer, { passive: true });
 
     const ctx = gsap.context(() => {
-      // Individual block reveals with variants.
-      gsap.utils.toArray<HTMLElement>("section > .wrap > *").forEach((el) => {
-        if (el.matches("[data-stagger]")) return;
-        if (el.getBoundingClientRect().top < window.innerHeight * 0.88) return;
-        gsap.from(el, {
-          ...revealConfig(el, (el.dataset.motionVariant as Variant) || "up"),
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
-        });
+      const blocks = gsap.utils.toArray<HTMLElement>(
+        "main section > .wrap > *, [data-reveal], [data-io]",
+      );
+      const seen = new Set<HTMLElement>();
+      const entrances: HTMLElement[] = [];
+      blocks.forEach((el) => {
+        if (seen.has(el) || alreadyRevealed(el)) return;
+        if (el.parentElement && seen.has(el.parentElement)) return;
+        seen.add(el);
+        entrances.push(el);
       });
 
-      // Generic [data-reveal] blocks.
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        if (el.parentElement?.matches("[data-stagger]")) return;
-        if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
-        gsap.from(el, {
-          ...revealConfig(el, (el.dataset.motionVariant as Variant) || "up"),
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
-        });
-      });
+      // opacity 0 saat belum terlihat; naik sesuai rasio intersect, turun kembali
+      // saat keluar layar — transparan, tidak ada flash satu kali.
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const el = entry.target as HTMLElement;
+            if (!entrances.includes(el)) return;
+            if (alreadyRevealed(el)) return;
 
-      // Grid children stagger — one gesture per row.
-      gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach((group) => {
-        const items = Array.from(group.children) as HTMLElement[];
-        if (!items.length) return;
-        if (items[0].getBoundingClientRect().top < window.innerHeight * 0.9)
-          return;
-        gsap.from(items, {
-          y: 26,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.06,
-          ease: "power2.out",
-          immediateRender: false,
-          onComplete: () => gsap.set(items, { clearProps: "transform,opacity" }),
-          scrollTrigger: { trigger: group, start: "top 86%", once: true },
-        });
-      });
+            const index = entrances.indexOf(el);
+            const variant = variantFor(el, index);
+            const from = startState(variant);
+            gsap.set(el, from);
 
-      // Ornament parallax. Transform only; scrub keeps it cheap.
+            const ratio = entry.intersectionRatio;
+            const targetOpacity = ratio > 0 ? 1 : 0;
+            const targetY = ratio > 0 ? 0 : from.y ?? 32;
+
+            const prev = entranceTween.get(el);
+            if (prev) prev.kill();
+
+            const tween = gsap.to(el, {
+              autoAlpha: targetOpacity,
+              y: targetY,
+              ...(variant === "scale" ? { scale: targetOpacity } : {}),
+              ...(variant === "blur"
+                ? { filter: targetOpacity > 0 ? "blur(0px)" : "blur(12px)" }
+                : {}),
+              duration: 0.45,
+              ease: "power2.out",
+              overwrite: true,
+              onComplete: () => {
+                if (targetOpacity > 0) {
+                  gsap.set(el, {
+                    clearProps: "transform,opacity,visibility,filter",
+                  });
+                  markRevealed(el);
+                }
+                entranceTween.delete(el);
+              },
+            });
+            entranceTween.set(el, tween);
+          });
+        },
+        { threshold: [0, 0.12], rootMargin: "0px 0px -8% 0px" },
+      );
+      entrances.forEach((el) => io.observe(el));
+
+      // Grid children stagger — each child enters individually with its own
+      // fade-up tied to its own visibility.
+      const groups = gsap.utils.toArray<HTMLElement>("[data-stagger]");
+      const groupIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const group = entry.target as HTMLElement;
+            const items = Array.from(group.children) as HTMLElement[];
+            items.forEach((item, i) => {
+              if (alreadyRevealed(item)) return;
+              const prev = entranceTween.get(item);
+              if (prev) prev.kill();
+              const tween = gsap.to(item, {
+                y: entry.intersectionRatio > 0 ? 0 : 24,
+                autoAlpha: entry.intersectionRatio > 0 ? 1 : 0,
+                duration: 0.45,
+                delay: i * 0.05,
+                ease: "power2.out",
+                overwrite: true,
+                onComplete: () => {
+                  if (entry.intersectionRatio > 0) {
+                    gsap.set(item, {
+                      clearProps: "transform,opacity,visibility",
+                    });
+                    markRevealed(item);
+                  }
+                  entranceTween.delete(item);
+                },
+              });
+              entranceTween.set(item, tween);
+            });
+          });
+        },
+        { threshold: [0, 0.1], rootMargin: "0px 0px -8% 0px" },
+      );
+      groups.forEach((group) => groupIo.observe(group));
+
+      // Ornament parallax stays scroll-linked. Transform only; scrub keeps it cheap.
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
         const depth = Number(el.dataset.parallax) || 5;
         gsap.fromTo(
@@ -130,56 +253,52 @@ export function MotionProvider() {
         );
       });
 
-      // Line-level text reveal (SplitText). clearProps frees CSS hover states.
-      gsap.utils.toArray<HTMLElement>("h1, h2, .display, p.eyebrow").forEach(
-        (el) => {
-          if (el.querySelector("pre, code")) return;
-          if (el.getBoundingClientRect().top < window.innerHeight * 0.9)
-            return;
-          const split = SplitText.create(el, {
-            type: "lines",
-            linesClass: "split-line",
-            mask: "lines",
-          });
-          gsap.from(split.lines, {
-            yPercent: 110,
-            opacity: 0,
-            duration: 0.9,
-            stagger: 0.08,
-            ease: "power3.out",
-            immediateRender: false,
-            onComplete: () =>
-              gsap.set(split.lines, { clearProps: "transform,opacity" }),
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          });
-        },
-      );
-
-      // Intersection Observer reveal — opt-in via data-io, independent of
-      // ScrollTrigger so the two never fight over the same element.
-      const io = new IntersectionObserver(
+      // Line-level text reveal (SplitText), tied to heading visibility.
+      const headings = gsap.utils
+        .toArray<HTMLElement>("h1, h2, .display, p.eyebrow")
+        .filter((el) => !el.querySelector("pre, code"));
+      const headingIo = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
             const el = entry.target as HTMLElement;
-            gsap.from(el, {
-              ...revealConfig(
-                el,
-                (el.dataset.ioVariant as Variant) || "up",
-              ),
+            if (!headings.includes(el)) return;
+            if (alreadyRevealed(el)) return;
+            if (entry.intersectionRatio <= 0) return;
+
+            const split = SplitText.create(el, {
+              type: "lines",
+              linesClass: "split-line",
+              mask: "lines",
             });
-            io.unobserve(el);
+            gsap.set(split.lines, { yPercent: 110, autoAlpha: 0 });
+            gsap.to(split.lines, {
+              yPercent: 0,
+              autoAlpha: 1,
+              duration: 0.9,
+              stagger: 0.08,
+              ease: "power3.out",
+              onComplete: () => {
+                gsap.set(split.lines, {
+                  clearProps: "transform,opacity,visibility",
+                });
+                markRevealed(el);
+              },
+            });
           });
         },
-        { threshold: 0.12, rootMargin: "0px 0px -10% 0px" },
+        { threshold: [0, 0.2], rootMargin: "0px 0px -6% 0px" },
       );
-      gsap.utils
-        .toArray<HTMLElement>("[data-io]")
-        .forEach((el) => io.observe(el));
-    });
+      headings.forEach((el) => headingIo.observe(el));
 
-    ScrollTrigger.refresh();
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+      ScrollTrigger.refresh();
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
+      return () => {
+        io.disconnect();
+        groupIo.disconnect();
+        headingIo.disconnect();
+      };
+    });
 
     return () => {
       cancelAnimationFrame(raf);

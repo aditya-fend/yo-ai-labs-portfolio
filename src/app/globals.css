@@ -450,6 +450,11 @@ input,
   display: block;
 }
 
+/* Gives the flip entrance (rotationX) a real axis instead of a flat squash. */
+html.gsap-motion main {
+  perspective: 1200px;
+}
+
 /* Lenis smooth scroll — GSAP owns reveal once .gsap-motion is set. */
 html.lenis,
 html.lenis body {
